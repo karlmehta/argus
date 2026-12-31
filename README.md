@@ -14,6 +14,8 @@
 
 Named for [Argus Panoptes](https://en.wikipedia.org/wiki/Argus_Panoptes), the hundred-eyed watchman who never slept.
 
+> **v2 only.** v1 is retired and is not supported for new integrations. Use the canonical `karlmehta/argus` v2 reusable workflow pinned to the same reviewed commit for both the workflow and harness. The legacy composite action fails closed on the canonical branch; existing repositories pinned to v1 must migrate explicitly.
+>
 > **v2 — token-efficient.** Argus is now a **deterministic pipeline**, not an open-ended agent: scripts gather a minimal context pack, a cheap model triages, and only high-risk files escalate to a stronger model — **1–2 model calls per run, the model never uses tools.** Incremental re-reviews, a cache-stable prompt prefix, path-matched rubrics, and per-run/PR/repo budgets cut cost by ~90% with no loss in blocker/major recall. Design: [`docs/v2.md`](docs/v2.md) · cost telemetry: [`docs/cost.md`](docs/cost.md).
 
 [Quickstart](#-quickstart) · [How it works](#-how-it-works) · [Skills](#-skills) · [Memory](#-memory) · [Governance](docs/governance.md) · [Configuration](docs/configuration.md)
