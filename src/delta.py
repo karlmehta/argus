@@ -11,14 +11,14 @@ import subprocess
 def _git(*args: str) -> str:
     return subprocess.run(
         ["git", *args],
-        cwd=os.environ.get("GITHUB_WORKSPACE", "."),
+        cwd=os.environ.get("ARGUS_TARGET_WORKSPACE", os.environ.get("GITHUB_WORKSPACE", ".")),
         capture_output=True, text=True, check=True,
     ).stdout
 
 
 def _git_ok(*args: str) -> bool:
     return subprocess.run(
-        ["git", *args], cwd=os.environ.get("GITHUB_WORKSPACE", "."),
+        ["git", *args], cwd=os.environ.get("ARGUS_TARGET_WORKSPACE", os.environ.get("GITHUB_WORKSPACE", ".")),
         capture_output=True, text=True,
     ).returncode == 0
 
@@ -73,8 +73,9 @@ def file_diff(rng: dict, path: str, context: int = 0) -> str:
 
 def head_file_lines(path: str) -> list[str]:
     """Current (HEAD) content of a file, or [] if deleted/binary/unreadable."""
-    full = os.path.join(os.environ.get("GITHUB_WORKSPACE", "."), path)
+    # Read committed Git objects, never dereference paths/symlinks on disk.
     try:
-        return open(full, encoding="utf-8", errors="replace").read().splitlines()
-    except (FileNotFoundError, IsADirectoryError):
+        raw = _git("show", "HEAD:" + path)
+        return raw.splitlines() if len(raw.encode("utf-8")) <= 512000 else []
+    except (subprocess.CalledProcessError, UnicodeError):
         return []
