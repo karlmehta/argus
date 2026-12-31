@@ -17,7 +17,7 @@ import yaml
 from . import context_pack, delta, gate, gh, llm, post, rubrics, state
 
 HARNESS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WORKSPACE = os.environ.get("GITHUB_WORKSPACE", ".")
+WORKSPACE = os.environ.get("ARGUS_TARGET_WORKSPACE", os.environ.get("GITHUB_WORKSPACE", "."))
 
 
 def _read(path: str, default: str = "") -> str:
@@ -93,6 +93,8 @@ def main() -> int:
     pr, full = resolve_pr(event, event_name)
     pr_number, head_sha, base_sha = pr["number"], pr["head"]["sha"], pr["base"]["sha"]
 
+    if delta._git("rev-parse", "HEAD").strip() != head_sha:
+        raise RuntimeError("PR head changed since checkout; review the new head instead")
     run = {"event": event_name, "pr": pr_number, "head": head_sha, "calls": [], "cost_usd": 0.0}
     st = state.read_state(pr_number)
 
