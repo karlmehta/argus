@@ -8,6 +8,7 @@ compatible) with a logged warning.
 from __future__ import annotations
 
 import os
+import re
 import sys
 
 import yaml
@@ -36,6 +37,8 @@ def select_rubrics(skills_dir: str, enabled: list[str], changed_files: list[str]
     cache-stable prefix (§4.6)."""
     selected: list[dict] = []
     for name in enabled:
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", name):
+            raise ValueError("Invalid rubric identifier")
         path = os.path.join(skills_dir, f"{name}.md")
         if not os.path.exists(path):
             print(f"::warning::argus: skill '{name}' listed in config but {path} is missing", file=sys.stderr)
